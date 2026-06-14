@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>특성화고 기초 전기회로 가상 실험실</title>
+    <!-- Tailwind CSS for Modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0f172a;
+        }
+        /* Custom scrollbar for beautiful dashboard panels */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-4 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-cyan-500 to-amber-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <i class="fa-solid fa-bolt text-slate-950 text-xl animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-2">
+                    특성화고 기초 전기회로 가상 실험실
+                    <span class="text-xs bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-2 py-0.5 rounded font-normal">고1 전기전개 입문</span>
+                </h1>
+                <p class="text-xs text-slate-400">눈으로 보는 전자의 흐름과 직관적 수압 비유 실험실</p>
+            </div>
+        </div>
+        
+        <!-- Controls in Header -->
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+            <div class="flex items-center gap-4 bg-slate-800/80 px-4 py-2 rounded-lg border border-slate-700">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" id="toggleElectrons" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-900 border-slate-700 focus:ring-0 focus:ring-offset-0">
+                    <span class="text-cyan-400 font-medium flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
+                        전자 흐름 (- → +)
+                    </span>
+                </label>
+                <div class="h-4 w-px bg-slate-700"></div>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" id="toggleCurrent" class="w-4 h-4 rounded text-rose-500 bg-slate-900 border-slate-700 focus:ring-0 focus:ring-offset-0">
+                    <span class="text-rose-400 font-medium flex items-center gap-1">
+                        <span class="w-0.5 h-3 bg-rose-400 rotate-45 inline-block"></span>
+                        전류 방향 (+ → -)
+                    </span>
+                </label>
+            </div>
+            
+            <button id="btnReset" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1">
+                <i class="fa-solid fa-rotate"></i> 초기화
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-6 p-6 max-w-7xl mx-auto w-full">
+        
+        <!-- LEFT PANEL: Lab Selector & Theory Analogy (4 Cols) -->
+        <section class="xl:col-span-4 flex flex-col gap-6">
+            
+            <!-- LAB SELECTOR -->
+            <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-xl">
+                <h2 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-cyan-400"></i> 실험 모드 선택
+                </h2>
+                <div class="grid grid-cols-1 gap-2" id="labSelector">
+                    <button data-lab="ohm" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group bg-gradient-to-r from-cyan-950/40 to-slate-900 border-cyan-500/30 text-cyan-300">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-sm">01</span>
+                            <div>
+                                <h3 class="font-bold text-sm">옴의 법칙 (Ohm's Law)</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">전압, 전류, 저항의 상호 관계 분석</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-60 group-hover:opacity-100 transition"></i>
+                    </button>
+                    
+                    <button data-lab="series" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-sm">02</span>
+                            <div>
+                                <h3 class="font-bold text-sm">직렬 회로 (Series Circuit)</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">전류 일정, 전압 분배 법칙 탐구</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-60 group-hover:opacity-100 transition"></i>
+                    </button>
+                    
+                    <button data-lab="parallel" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-sm">03</span>
+                            <div>
+                                <h3 class="font-bold text-sm">병렬 회로 (Parallel Circuit)</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">전압 일정, 유입/유출 전류 법칙 탐구</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-60 group-hover:opacity-100 transition"></i>
+                    </button>
+                    
+                    <button data-lab="short" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-sm">04</span>
+                            <div>
+                                <h3 class="font-bold text-sm">합선 및 퓨즈 (Short & Fuse)</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">과전류 차단 및 안전 장치의 원리</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-60 group-hover:opacity-100 transition"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LAB CONTROLLER & EXPLANATION -->
+            <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-xl flex-1 flex flex-col justify-between min-h-[380px]">
+                <div>
+                    <h2 class="text-base font-bold text-white mb-4 flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-amber-500"></i> 회로 변수 조절기
+                        </span>
+                        <span id="switchStatusBadge" class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">스위치 닫힘 (ON)</span>
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Switch Toggle Button -->
+                        <div>
+                            <button id="btnSwitchToggle" class="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/10">
+                                <i class="fa-solid fa-power-off"></i> <span id="btnSwitchText">메인 스위치 열기 (OFF)</span>
+                            </button>
+                        </div>
+
+                        <!-- Voltage Controller -->
+                        <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs text-slate-400 font-medium">전원 전압 (<span class="text-amber-400 font-bold">V</span>)</span>
+                                <span class="text-sm font-bold text-amber-400" id="valVoltage">12 V</span>
+                            </div>
+                            <input type="range" id="inputVoltage" min="1" max="24" value="12" step="1" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <span>1V</span>
+                                <span>12V</span>
+                                <span>24V</span>
+                            </div>
+                        </div>
+
+                        <!-- Resistance 1 Controller -->
+                        <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800" id="containerR1">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs text-slate-400 font-medium" id="lblR1">부하 저항 R₁ (<span class="text-cyan-400 font-bold">Ω</span>)</span>
+                                <span class="text-sm font-bold text-cyan-400" id="valR1">10 Ω</span>
+                            </div>
+                            <input type="range" id="inputR1" min="2" max="50" value="10" step="1" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <span>2Ω</span>
+                                <span>25Ω</span>
+                                <span>50Ω</span>
+                            </div>
+                        </div>
+
+                        <!-- Resistance 2 Controller (Conditional) -->
+                        <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 hidden" id="containerR2">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs text-slate-400 font-medium">부하 저항 R₂ (<span class="text-cyan-400 font-bold">Ω</span>)</span>
+                                <span class="text-sm font-bold text-cyan-400" id="valR2">20 Ω</span>
+                            </div>
+                            <input type="range" id="inputR2" min="2" max="50" value="20" step="1" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <span>2Ω</span>
+                                <span>25Ω</span>
+                                <span>50Ω</span>
+                            </div>
+                        </div>
+
+                        <!-- Short Circuit simulation specific switch -->
+                        <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 hidden" id="containerShortTrigger">
+                            <span class="text-xs text-slate-400 font-medium block mb-2">단락(합선) 스위치 조작</span>
+                            <button id="btnShortToggle" class="w-full bg-red-950/30 hover:bg-red-950/60 text-red-400 font-bold py-2 px-3 rounded-lg border border-red-500/30 transition text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation text-red-500 animate-bounce"></i> <span id="btnShortText">바이패스 선로 연결 (합선 발생)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theory Guide Area -->
+                <div class="mt-4 pt-4 border-t border-slate-800">
+                    <div class="p-3 bg-slate-950/40 rounded-xl border border-slate-800/80">
+                        <h4 class="text-xs font-bold text-slate-300 flex items-center gap-1.5 mb-1.5">
+                            <i class="fa-solid fa-circle-info text-cyan-400"></i> 고1 핵심 기초 개념
+                        </h4>
+                        <div id="theoryExplanation" class="text-xs text-slate-400 leading-relaxed space-y-1">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: Circuit Canvas & Analogy Water Simulation (8 Cols) -->
+        <section class="xl:col-span-8 flex flex-col gap-6">
+            
+            <!-- SIMULATORS: Two canvases side-by-side/stacked depending on options -->
+            <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-xl flex flex-col gap-4">
+                
+                <!-- Toggle Analogy Visibility & Status Info -->
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-flask text-emerald-400 animate-pulse"></i> 실시간 관측 연구실
+                        </h2>
+                        <span class="text-xs text-slate-400 hidden sm:inline">| 아래 가이드 노드에 전압계 프로브를 가져다 대 보세요.</span>
+                    </div>
+                    
+                    <button id="btnToggleWater" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1">
+                        <i class="fa-solid fa-water text-cyan-400"></i> 수압 비유 모델 <span id="waterStatusText">숨기기</span>
+                    </button>
+                </div>
+
+                <!-- Live Dashboard Measurements Info -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">회로 총 저항 (Req)</span>
+                        <span id="measureReq" class="text-xl font-extrabold text-cyan-400 mt-1">10.00 Ω</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">주전류계 측정값 (It)</span>
+                        <span id="measureIt" class="text-xl font-extrabold text-rose-400 mt-1">1.20 A</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">배터리 소비 전력 (P)</span>
+                        <span id="measurePower" class="text-xl font-extrabold text-amber-400 mt-1">14.40 W</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">가상 전압계 측정값 (Vm)</span>
+                        <span id="measureVoltmeter" class="text-xl font-extrabold text-emerald-400 mt-1">0.00 V</span>
+                    </div>
+                </div>
+
+                <!-- Simulation Canvas Wrapper -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="canvasWrapper">
+                    
+                    <!-- LEFT CONTAINER: REAL ELECTRIC CIRCUIT -->
+                    <div class="relative bg-slate-950 rounded-xl border border-slate-800 flex flex-col items-center justify-center p-2 min-h-[360px] overflow-hidden">
+                        <div class="absolute top-3 left-3 bg-slate-900/90 border border-slate-800 px-2 py-1 rounded text-[10px] text-slate-400 font-bold z-10">
+                            ⚡ 실제 전기회로 세계
+                        </div>
+                        <canvas id="circuitCanvas" class="w-full h-auto max-w-[500px] aspect-[5/4] block cursor-pointer"></canvas>
+                        <!-- Floating Voltmeter HUD inside Circuit -->
+                        <div class="absolute bottom-3 right-3 bg-slate-900/95 border border-slate-700 p-2.5 rounded-lg text-[10px] space-y-1.5 shadow-xl w-36 pointer-events-none">
+                            <div class="font-bold text-slate-300 border-b border-slate-800 pb-1 flex justify-between items-center">
+                                <span>가상 전압계</span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                            </div>
+                            <div class="flex justify-between items-center text-emerald-400 font-black text-xs bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                                <span>측정치:</span>
+                                <span id="hudVoltText">0.00 V</span>
+                            </div>
+                            <div class="text-[9px] text-slate-500 leading-tight">
+                                <span class="text-rose-400 font-bold">빨간 프로브(+)</span>와 <span class="text-slate-400 font-bold">검은 프로브(-)</span>를 동그란 가이드 노드 단자에 가져가 대세요!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT CONTAINER: WATER ANALOGY SIMULATOR -->
+                    <div id="waterPanel" class="relative bg-slate-950 rounded-xl border border-slate-800 flex flex-col items-center justify-center p-2 min-h-[360px] overflow-hidden">
+                        <div class="absolute top-3 left-3 bg-slate-900/90 border border-slate-800 px-2 py-1 rounded text-[10px] text-cyan-400 font-bold z-10">
+                            💧 물의 순환 비유 모델 (수압식)
+                        </div>
+                        <canvas id="waterCanvas" class="w-full h-auto max-w-[500px] aspect-[5/4] block"></canvas>
+                        <div class="absolute bottom-3 right-3 bg-slate-900/95 border border-slate-700 p-2.5 rounded-lg text-[10px] space-y-1 shadow-xl w-36 pointer-events-none">
+                            <div class="font-bold text-slate-300 border-b border-slate-800 pb-1">비유 가이드</div>
+                            <ul class="text-[9px] text-slate-400 space-y-0.5 list-disc list-inside">
+                                <li><strong class="text-amber-400">워터 펌프</strong> = 배터리 (전압)</li>
+                                <li><strong class="text-cyan-400">물레방아</strong> = 저항 (에너지 소비)</li>
+                                <li><strong class="text-blue-400">물줄기 속도</strong> = 전류 (흐름)</li>
+                                <li><strong class="text-rose-400">밸브</strong> = 메인 스위치</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOWER STUDY BOX: LIVE FORMULA AND QUIZ (Split Grid) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- VISUAL FORMULA & ANALOGY EXPLANATION -->
+                <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-xl flex flex-col">
+                    <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-shapes text-purple-400"></i> 실시간 옴의 법칙 공식 비주얼화
+                    </h3>
+                    <div class="flex-1 flex flex-col justify-between gap-4">
+                        <div class="flex items-center justify-around bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-center">
+                            
+                            <!-- Ohm's Law Triangle Graphic -->
+                            <div class="relative w-28 h-24 border-b-4 border-slate-700 flex flex-col items-center justify-end">
+                                <!-- Top: V -->
+                                <div class="absolute top-2 text-xl font-extrabold text-amber-400" id="triV">V</div>
+                                <div class="absolute top-11 w-4/5 h-0.5 bg-slate-700"></div>
+                                <div class="absolute top-11 w-0.5 h-12 bg-slate-700"></div>
+                                <!-- Bottom Left: I -->
+                                <div class="absolute bottom-1 left-4 text-xl font-extrabold text-rose-400" id="triI">I</div>
+                                <!-- Bottom Right: R -->
+                                <div class="absolute bottom-1 right-4 text-xl font-extrabold text-cyan-400" id="triR">R</div>
+                            </div>
+
+                            <!-- Interactive math representation -->
+                            <div class="space-y-2 text-left">
+                                <div class="text-sm font-bold text-slate-300">현재 계산 수식:</div>
+                                <div class="text-xs space-y-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-16 text-slate-500">전압 (V) =</span>
+                                        <span class="text-amber-400 font-bold" id="formV">12.0V</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-16 text-slate-500">전류 (I) =</span>
+                                        <span class="text-rose-400 font-bold" id="formI">1.20A</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-16 text-slate-500">저항 (R) =</span>
+                                        <span class="text-cyan-400 font-bold" id="formR">10.0Ω</span>
+                                    </div>
+                                </div>
+                                <div class="text-[10px] text-slate-500 italic mt-1 font-mono">
+                                    V = I × R | I = V / R | R = V / I
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 leading-relaxed bg-slate-950/30 p-3 rounded-lg border border-slate-800/50">
+                            <span class="text-cyan-400 font-bold">💡 실습 팁:</span> 각 저항의 저항값을 크게 하거나 전압을 작게 하면 전자의 속도가 확연히 줄어드는 것을 눈으로 확인해 보세요! 전압은 밀어주는 수압이고, 저항은 흐름을 방해하는 장애물이라는 정석적 진리를 회로 속 전자가 실시간으로 가르쳐 줍니다.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SELF CHECKING QUIZ INTERACTIVE MODULE -->
+                <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-indigo-400"></i> 특성화고 고1 자가 진단 평가
+                            </h3>
+                            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded" id="quizNumber">문제 1/3</span>
+                        </div>
+                        
+                        <!-- Quiz Content Area -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 min-h-[110px] flex flex-col justify-center">
+                            <p class="text-xs font-medium text-slate-200 leading-relaxed" id="quizQuestion">
+                                <!-- Injected by JS -->
+                            </p>
+                        </div>
+
+                        <!-- Options Area -->
+                        <div class="grid grid-cols-2 gap-2 mt-3" id="quizOptions">
+                            <!-- Buttons Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Quiz Feedback Area / Next Action -->
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <div id="quizFeedback" class="font-bold text-slate-400">
+                            정답을 골라 보세요!
+                        </div>
+                        <button id="btnNextQuiz" class="bg-indigo-600 hover:bg-indigo-500 text-slate-950 font-bold px-3 py-1.5 rounded transition hidden">
+                            다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 px-6 mt-12 text-center text-xs text-slate-500">
+        <p class="mb-1">© 2026 특성화고 전기전개 가상 학습 시스템. All Rights Reserved.</p>
+        <p>전압계 프로브 인터랙션, 실제 물리 공식을 반영한 노드 해석 전위 계산 엔진 탑재.</p>
+    </footer>
+
+    <!-- CUSTOM DIALOG / ALERTS FOR DANGEROUS SHORT CIRCUIT -->
+    <div id="shortCircuitAlertModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-slate-900 border border-red-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-red-500/10 text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
+            <div class="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto text-red-500 text-3xl animate-bounce">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <h3 class="text-lg font-black text-white">⚠️ 경고! 단락(합선, Short Circuit) 발생!</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                부하(저항기)를 거치지 않고 양극과 음극이 도선으로 직접 연결되었습니다!<br>
+                회로의 저항이 극도로 낮아져 <strong class="text-red-400">전류가 폭발적으로 급증</strong>(무한대에 가까운 전류)하였고, <strong class="text-red-400">퓨즈가 임계 전류(5.0A)를 초과하여 안전하게 끊어졌습니다.</strong>
+            </p>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-left text-[11px] text-slate-400 space-y-1 font-mono">
+                <div>• 무부하 합성 저항: <span class="text-red-400">0.05 Ω</span></div>
+                <div>• 도선 유입 전류: <span class="text-red-400">240.00 A (폭증)</span></div>
+                <div>• 결과: 안전 퓨즈 필라멘트 파단 (회로 개방 보호)</div>
+            </div>
+            <p class="text-xs text-slate-400">전기는 항상 저항이 가장 낮은 곳으로 흐르려는 습성이 있습니다. 실생활 합선은 화재의 주원인입니다!</p>
+            <div class="pt-2">
+                <button id="btnCloseAlert" class="w-full bg-red-600 hover:bg-red-500 text-slate-950 font-bold py-2.5 px-4 rounded-xl transition">
+                    퓨즈 교체 및 합선 스위치 해제
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE SIMULATION SCRIPT -->
+    <script>
+        // -------------------------------------------------------------
+        // 1. STATE & GLOBAL CONFIGURATION
+        // -------------------------------------------------------------
+        let activeLab = 'ohm'; // ohm, series, parallel, short
+        let config = {
+            voltage: 12,       // V
+            r1: 10,            // Ohms
+            r2: 20,            // Ohms (for series/parallel)
+            switchClosed: true,// switch state
+            showElectrons: true,
+            showCurrent: false,
+            shortActive: false, // short circuit trigger
+            fuseBlown: false    // fuse health
+        };
+
+        const LIMIT_FUSE_CURRENT = 5.0; // Amps limit for fuse
+
+        // Measured Values
+        let reqValue = 10.0;
+        let itValue = 1.2;
+        let powerValue = 14.4;
+
+        // Voltmeter Probe State
+        // Probes can be dragged. Each probe has x, y, snappedNode
+        let probes = {
+            red: { x: 120, y: 190, targetX: 120, targetY: 190, snappedTo: null, isDragging: false, label: '+' },
+            black: { x: 180, y: 190, targetX: 180, targetY: 190, snappedTo: null, isDragging: false, label: '-' }
+        };
+
+        // UI references
+        const circuitCanvas = document.getElementById('circuitCanvas');
+        const circuitCtx = circuitCanvas.getContext('2d');
+        const waterCanvas = document.getElementById('waterCanvas');
+        const waterCtx = waterCanvas.getContext('2d');
+
+        // Setup high resolution canvases
+        function setupCanvasSize(canvas) {
+            canvas.width = 500;
+            canvas.height = 400;
+        }
+        setupCanvasSize(circuitCanvas);
+        setupCanvasSize(waterCanvas);
+
+        // -------------------------------------------------------------
+        // 2. DEFINE LAB TOPOLOGIES & NODES FOR MEASUREMENTS
+        // -------------------------------------------------------------
+        // Nodes are click-snappable regions for multimeter probes
+        // Standard coordinates (using 500x400 canvas bounds)
+        let circuitNodes = [];
+
+        function updateCircuitNodes() {
+            circuitNodes = [];
+            
+            if (activeLab === 'ohm') {
+                // Nodes for Ohm's Law Loop
+                // Battery Bottom-Middle, Switch Top-Left, Resistor Top-Right
+                circuitNodes.push({ id: 'N_BAT_MINUS', x: 150, y: 320, label: '배터리 (-) 단자', volt: 0 });
+                circuitNodes.push({ id: 'N_BEFORE_SW', x: 80, y: 120, label: '스위치 전단 노드', volt: 0 });
+                circuitNodes.push({ id: 'N_AFTER_SW', x: 220, y: 120, label: '스위치 후단 노드', volt: 0 });
+                circuitNodes.push({ id: 'N_AFTER_RES', x: 420, y: 120, label: '저항 후단 노드', volt: config.voltage });
+                circuitNodes.push({ id: 'N_BAT_PLUS', x: 350, y: 320, label: '배터리 (+) 단자', volt: config.voltage });
+            } else if (activeLab === 'series') {
+                circuitNodes.push({ id: 'N_BAT_MINUS', x: 150, y: 320, label: '배터리 (-) 단자', volt: 0 });
+                circuitNodes.push({ id: 'N_AFTER_SW', x: 80, y: 120, label: '스위치 후단 노드', volt: 0 });
+                circuitNodes.push({ id: 'N_BETWEEN_RES', x: 250, y: 120, label: 'R₁-R₂ 연결 노드', volt: 0 });
+                circuitNodes.push({ id: 'N_AFTER_RES2', x: 420, y: 120, label: 'R₂ 후단 노드', volt: config.voltage });
+                circuitNodes.push({ id: 'N_BAT_PLUS', x: 350, y: 320, label: '배터리 (+) 단자', volt: config.voltage });
+            } else if (activeLab === 'parallel') {
+                circuitNodes.push({ id: 'N_BAT_MINUS', x: 100, y: 320, label: '배터리 (-) 단자', volt: 0 });
+                circuitNodes.push({ id: 'N_LEFT_JUNCTION', x: 150, y: 120, label: '왼쪽 병렬 분기점', volt: 0 });
+                circuitNodes.push({ id: 'N_RIGHT_JUNCTION', x: 350, y: 120, label: '오른쪽 병렬 분기점', volt: config.voltage });
+                circuitNodes.push({ id: 'N_BAT_PLUS', x: 400, y: 320, label: '배터리 (+) 단자', volt: config.voltage });
+            } else if (activeLab === 'short') {
+                circuitNodes.push({ id: 'N_BAT_MINUS', x: 150, y: 320, label: '배터리 (-) 단자', volt: 0 });
+                circuitNodes.push({ id: 'N_FUSE_AFTER', x: 80, y: 120, label: '퓨즈 보호후단 노드', volt: 0 });
+                circuitNodes.push({ id: 'N_BEFORE_BULB', x: 230, y: 120, label: '전구 진입 노드', volt: 0 });
+                circuitNodes.push({ id: 'N_AFTER_BULB', x: 420, y: 120, label: '전구 출구 노드', volt: config.voltage });
+                circuitNodes.push({ id: 'N_BAT_PLUS', x: 350, y: 320, label: '배터리 (+) 단자', volt: config.voltage });
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 3. PHYSICAL CIRCUIT SOLVER (Nodal Voltage Calc)
+        // -------------------------------------------------------------
+        function solveCircuit() {
+            if (config.fuseBlown) {
+                reqValue = Infinity;
+                itValue = 0;
+                powerValue = 0;
+                circuitNodes.forEach(n => n.volt = 0);
+                return;
+            }
+
+            if (!config.switchClosed) {
+                // Open switch state solver
+                reqValue = Infinity;
+                itValue = 0;
+                powerValue = 0;
+                
+                // When open, nodes connected to Battery (+) sit at high potential
+                // nodes connected to Battery (-) sit at ground (0V)
+                if (activeLab === 'ohm') {
+                    setNodeVolt('N_BAT_MINUS', 0);
+                    setNodeVolt('N_BEFORE_SW', 0);
+                    setNodeVolt('N_AFTER_SW', config.voltage); // pulled up through resistor
+                    setNodeVolt('N_AFTER_RES', config.voltage);
+                    setNodeVolt('N_BAT_PLUS', config.voltage);
+                } else if (activeLab === 'series') {
+                    setNodeVolt('N_BAT_MINUS', 0);
+                    setNodeVolt('N_AFTER_SW', config.voltage); // pulled up
+                    setNodeVolt('N_BETWEEN_RES', config.voltage);
+                    setNodeVolt('N_AFTER_RES2', config.voltage);
+                    setNodeVolt('N_BAT_PLUS', config.voltage);
+                } else if (activeLab === 'parallel') {
+                    setNodeVolt('N_BAT_MINUS', 0);
+                    setNodeVolt('N_LEFT_JUNCTION', 0); // Open switch is at bottom left wire in this config
+                    setNodeVolt('N_RIGHT_JUNCTION', config.voltage);
+                    setNodeVolt('N_BAT_PLUS', config.voltage);
+                } else if (activeLab === 'short') {
+                    setNodeVolt('N_BAT_MINUS', 0);
+                    setNodeVolt('N_FUSE_AFTER', 0);
+                    setNodeVolt('N_BEFORE_BULB', config.voltage);
+                    setNodeVolt('N_AFTER_BULB', config.voltage);
+                    setNodeVolt('N_BAT_PLUS', config.voltage);
+                }
+                return;
+            }
+
+            // Closed Switch states
+            if (activeLab === 'ohm') {
+                reqValue = config.r1;
+                itValue = config.voltage / reqValue;
+                powerValue = config.voltage * itValue;
+
+                setNodeVolt('N_BAT_MINUS', 0);
+                setNodeVolt('N_BEFORE_SW', 0);
+                setNodeVolt('N_AFTER_SW', 0);
+                setNodeVolt('N_AFTER_RES', config.voltage);
+                setNodeVolt('N_BAT_PLUS', config.voltage);
+
+            } else if (activeLab === 'series') {
+                reqValue = config.r1 + config.r2;
+                itValue = config.voltage / reqValue;
+                powerValue = config.voltage * itValue;
+
+                let vr1 = itValue * config.r1; // Voltage drop on R1
+
+                setNodeVolt('N_BAT_MINUS', 0);
+                setNodeVolt('N_AFTER_SW', 0);
+                setNodeVolt('N_BETWEEN_RES', vr1); // Potential at junction R1-R2 is vr1
+                setNodeVolt('N_AFTER_RES2', config.voltage);
+                setNodeVolt('N_BAT_PLUS', config.voltage);
+
+            } else if (activeLab === 'parallel') {
+                // Parallel formula: 1/Req = 1/R1 + 1/R2
+                reqValue = 1 / ((1 / config.r1) + (1 / config.r2));
+                itValue = config.voltage / reqValue;
+                powerValue = config.voltage * itValue;
+
+                setNodeVolt('N_BAT_MINUS', 0);
+                setNodeVolt('N_LEFT_JUNCTION', 0);
+                setNodeVolt('N_RIGHT_JUNCTION', config.voltage);
+                setNodeVolt('N_BAT_PLUS', config.voltage);
+
+            } else if (activeLab === 'short') {
+                if (config.shortActive) {
+                    // Extremely low resistance short circuit bypass path
+                    let shortR = 0.05; // 0.05 ohms
+                    reqValue = shortR;
+                    itValue = config.voltage / reqValue; // Huge current spikes!
+                    
+                    if (itValue > LIMIT_FUSE_CURRENT) {
+                        config.fuseBlown = true;
+                        config.shortActive = false;
+                        document.getElementById('shortCircuitAlertModal').classList.remove('hidden');
+                        solveCircuit();
+                        return;
+                    }
+                } else {
+                    // R1 acts as the lightbulb
+                    reqValue = config.r1;
+                    itValue = config.voltage / reqValue;
+                    powerValue = config.voltage * itValue;
+
+                    setNodeVolt('N_BAT_MINUS', 0);
+                    setNodeVolt('N_FUSE_AFTER', 0);
+                    setNodeVolt('N_BEFORE_BULB', 0);
+                    setNodeVolt('N_AFTER_BULB', config.voltage);
+                    setNodeVolt('N_BAT_PLUS', config.voltage);
+                }
+            }
+        }
+
+        function setNodeVolt(nodeId, volt) {
+            let n = circuitNodes.find(x => x.id === nodeId);
+            if (n) n.volt = volt;
+        }
+
+        // -------------------------------------------------------------
+        // 4. ANIMATION FLOW PATHS
+        // -------------------------------------------------------------
+        // Electrons travel in paths. We define points along the loop.
+        // Electron travel: - to + (Left of battery goes up/counterclockwise)
+        // Current travel: + to - (Right of battery goes up/clockwise)
+        let electronPaths = []; 
+        let electronOffsets = []; // Array of positions in loop for animated dots
+
+        function rebuildAnimationPaths() {
+            electronPaths = [];
+            
+            if (activeLab === 'ohm') {
+                // Single continuous loop
+                // Bottom battery is centered around (250, 320)
+                // path is CCW for electrons (- to +)
+                let loop = [
+                    { x: 230, y: 320 }, // Battery (-)
+                    { x: 80, y: 320 },
+                    { x: 80, y: 120 },  // Left wire up
+                    { x: 250, y: 120 }, // Over switch
+                    { x: 420, y: 120 }, // Over resistor
+                    { x: 420, y: 320 }, // Right wire down
+                    { x: 270, y: 320 }  // Battery (+)
+                ];
+                electronPaths.push(loop);
+            } else if (activeLab === 'series') {
+                let loop = [
+                    { x: 230, y: 320 }, // (-)
+                    { x: 80, y: 320 },
+                    { x: 80, y: 120 },  // up
+                    { x: 200, y: 120 }, // through R1
+                    { x: 300, y: 120 }, // through R2
+                    { x: 420, y: 120 }, 
+                    { x: 420, y: 320 }, // down
+                    { x: 270, y: 320 }  // (+)
+                ];
+                electronPaths.push(loop);
+            } else if (activeLab === 'parallel') {
+                // Two parallel loops branching at x=150, merging at x=350
+                // Loop 1 (R1 - Top branch)
+                let branch1 = [
+                    { x: 230, y: 320 }, // (-)
+                    { x: 100, y: 320 },
+                    { x: 100, y: 120 }, // up to outer left
+                    { x: 150, y: 120 }, // junction Left
+                    { x: 150, y: 80 },  // top sub-branch up
+                    { x: 250, y: 80 },  // R1 middle
+                    { x: 350, y: 80 },  // junction Right top
+                    { x: 350, y: 120 }, // junction Right
+                    { x: 400, y: 120 }, // outer right
+                    { x: 400, y: 320 }, // down
+                    { x: 270, y: 320 }  // (+)
+                ];
+                // Loop 2 (R2 - Bottom branch)
+                let branch2 = [
+                    { x: 230, y: 320 }, // (-)
+                    { x: 100, y: 320 },
+                    { x: 100, y: 120 }, 
+                    { x: 150, y: 120 }, // junction Left
+                    { x: 150, y: 160 }, // bottom sub-branch down
+                    { x: 250, y: 160 }, // R2 middle
+                    { x: 350, y: 160 }, // junction Right bottom
+                    { x: 350, y: 120 }, 
+                    { x: 400, y: 120 }, 
+                    { x: 400, y: 320 }, 
+                    { x: 270, y: 320 }  // (+)
+                ];
+                electronPaths.push(branch1);
+                electronPaths.push(branch2);
+            } else if (activeLab === 'short') {
+                // Loop showing fuse -> bulb
+                // and a bypass vertical short-circuit route at x=325
+                let normalLoop = [
+                    { x: 230, y: 320 }, // (-)
+                    { x: 80, y: 320 },
+                    { x: 80, y: 120 },  // Up past fuse
+                    { x: 250, y: 120 }, // Bulb entry
+                    { x: 420, y: 120 }, // Bulb exit
+                    { x: 420, y: 320 }, // Right down
+                    { x: 270, y: 320 }  // (+)
+                ];
+                electronPaths.push(normalLoop);
+
+                if (config.shortActive) {
+                    // Bypass direct path (short route)
+                    let shortLoop = [
+                        { x: 230, y: 320 },
+                        { x: 80, y: 320 },
+                        { x: 80, y: 120 },
+                        { x: 150, y: 120 }, // goes up
+                        { x: 150, y: 220 }, // bypass direct connection straight down!
+                        { x: 420, y: 220 },
+                        { x: 420, y: 320 },
+                        { x: 270, y: 320 }
+                    ];
+                    electronPaths.push(shortLoop);
+                }
+            }
+
+            // Populate initial particle offsets to distribute electrons evenly
+            electronOffsets = [];
+            electronPaths.forEach((path, pathIdx) => {
+                let totalLen = getPathLength(path);
+                let particlesCount = Math.floor(totalLen / 25); // distribute every 25px
+                electronOffsets[pathIdx] = [];
+                for (let i = 0; i < particlesCount; i++) {
+                    electronOffsets[pathIdx].push((i / particlesCount) * totalLen);
+                }
+            });
+        }
+
+        function getPathLength(path) {
+            let len = 0;
+            for (let i = 0; i < path.length - 1; i++) {
+                let dx = path[i+1].x - path[i].x;
+                let dy = path[i+1].y - path[i].y;
+                len += Math.sqrt(dx*dx + dy*dy);
+            }
+            return len;
+        }
+
+        // Helper to find absolute coordinate at dynamic distance 'd' along a polyline path
+        function getPointOnPath(path, d) {
+            let totalLen = getPathLength(path);
+            d = ((d % totalLen) + totalLen) % totalLen; // wrap-around
+
+            let accumulated = 0;
+            for (let i = 0; i < path.length - 1; i++) {
+                let dx = path[i+1].x - path[i].x;
+                let dy = path[i+1].y - path[i].y;
+                let segmentLen = Math.sqrt(dx*dx + dy*dy);
+                if (accumulated + segmentLen >= d) {
+                    let ratio = (d - accumulated) / segmentLen;
+                    return {
+                        x: path[i].x + dx * ratio,
+                        y: path[i].y + dy * ratio
+                    };
+                }
+                accumulated += segmentLen;
+            }
+            return path[path.length - 1];
+        }
+
+        // -------------------------------------------------------------
+        // 5. RENDERING UTILITIES: ELECTRONICS SYMBOLS
+        // -------------------------------------------------------------
+        function drawWire(ctx, x1, y1, x2, y2, active = true) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = active ? '#1e293b' : '#334155';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // Copper core inner line
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = active ? '#38bdf8' : '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        function drawResistorSymbol(ctx, cx, cy, label, value, isR2 = false) {
+            let width = 70;
+            let height = 18;
+            ctx.save();
+            
+            // Background clearance box
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(cx - width/2, cy - height/2, width, height);
+
+            // Resistor Body (IEC Standard Rectangle + beautiful accents)
+            ctx.strokeStyle = isR2 ? '#38bdf8' : '#14b8a6';
+            ctx.lineWidth = 3;
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(cx - width/2, cy - height/2, width, height, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Colorful bands representing value (aesthetic representation)
+            ctx.fillStyle = '#ea580c'; // Red-orange
+            ctx.fillRect(cx - 20, cy - height/2 + 2, 4, height - 4);
+            ctx.fillStyle = '#ca8a04'; // Yellow-gold
+            ctx.fillRect(cx - 10, cy - height/2 + 2, 4, height - 4);
+            ctx.fillStyle = '#059669'; // Green
+            ctx.fillRect(cx, cy - height/2 + 2, 4, height - 4);
+
+            // Labels
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, cy - 14);
+            ctx.fillStyle = isR2 ? '#38bdf8' : '#14b8a6';
+            ctx.fillText(`${value} Ω`, cx, cy + 24);
+
+            ctx.restore();
+        }
+
+        function drawBulbSymbol(ctx, cx, cy, isLit, power) {
+            let r = 22;
+            ctx.save();
+
+            // Glow radial gradient behind bulb
+            if (isLit && power > 0) {
+                let intensity = Math.min(power / 10, 0.9);
+                let gradient = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * 2.5);
+                gradient.addColorStop(0, `rgba(234, 179, 8, ${intensity})`);
+                gradient.addColorStop(0.5, `rgba(234, 179, 8, ${intensity * 0.4})`);
+                gradient.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Glass envelope clearance
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brass base
+            ctx.fillStyle = '#a1a1aa';
+            ctx.fillRect(cx - 8, cy + r - 3, 16, 6);
+            ctx.fillStyle = '#e4e4e7';
+            ctx.fillRect(cx - 6, cy + r, 12, 4);
+
+            // Glass circle boundary
+            ctx.strokeStyle = isLit ? '#facc15' : '#475569';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Glowing Filament inside
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, cy + 8);
+            ctx.quadraticCurveTo(cx - 6, cy - 10, cx, cy - 10);
+            ctx.quadraticCurveTo(cx + 6, cy - 10, cx + 8, cy + 8);
+            ctx.strokeStyle = isLit ? '#f97316' : '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Yellow rays if lit
+            if (isLit) {
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2;
+                for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
+                    let x1 = cx + Math.cos(angle) * (r + 4);
+                    let y1 = cy + Math.sin(angle) * (r + 4);
+                    let x2 = cx + Math.cos(angle) * (r + 10);
+                    let y2 = cy + Math.sin(angle) * (r + 10);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+            }
+
+            // Labels
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('전구', cx, cy - r - 8);
+            ctx.fillStyle = '#facc15';
+            ctx.fillText(`${config.r1} Ω`, cx, cy + r + 20);
+
+            ctx.restore();
+        }
+
+        function drawSwitchSymbol(ctx, x1, y1, x2, y2, isClosed) {
+            ctx.save();
+            // Clearance background
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(Math.min(x1, x2) - 10, Math.min(y1, y2) - 30, Math.abs(x2 - x1) + 20, Math.abs(y2 - y1) + 50);
+
+            // Terminals
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(x1, y1, 5, 0, Math.PI * 2);
+            ctx.arc(x2, y2, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Switch lever arm
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#f43f5e'; // Red switch lever
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            if (isClosed) {
+                ctx.lineTo(x2, y2);
+            } else {
+                // Tilted up open switch
+                ctx.lineTo(x2 - 10, y2 - 25);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('스위치', (x1+x2)/2, y1 - 32);
+            ctx.fillStyle = isClosed ? '#10b981' : '#f43f5e';
+            ctx.fillText(isClosed ? '닫힘 (ON)' : '열림 (OFF)', (x1+x2)/2, y1 + 16);
+            ctx.restore();
+        }
+
+        function drawBatterySymbol(ctx, cx, cy, voltage) {
+            let w = 80;
+            let h = 32;
+            ctx.save();
+
+            // Realistic Battery drawing
+            // Left is flat negative, right is capped positive terminal
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(cx - w/2 - 10, cy - h/2 - 10, w + 20, h + 20);
+
+            // Main Body
+            ctx.fillStyle = '#15803d'; // Rich green
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.roundRect(cx - w/2, cy - h/2, w, h, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Gold positive cap
+            ctx.fillStyle = '#eab308';
+            ctx.beginPath();
+            ctx.roundRect(cx + w/2, cy - 8, 4, 16, 2);
+            ctx.fill();
+
+            // Polarities
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('-', cx - w/3, cy + 5);
+            ctx.fillText('+', cx + w/3, cy + 5);
+
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillStyle = '#facc15';
+            ctx.fillText(`${voltage} V`, cx, cy + 4);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.fillText('직류 전원', cx, cy - h/2 - 6);
+
+            ctx.restore();
+        }
+
+        function drawFuseSymbol(ctx, cx, cy, isBlown) {
+            let w = 50;
+            let h = 14;
+            ctx.save();
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(cx - w/2 - 5, cy - h/2 - 5, w + 10, h + 10);
+
+            // Glass Cylinder
+            ctx.strokeStyle = '#94a3b8';
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.1)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(cx - w/2, cy - h/2, w, h, 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Metal end caps
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(cx - w/2, cy - h/2, 8, h);
+            ctx.fillRect(cx + w/2 - 8, cy - h/2, 8, h);
+
+            // Fuse wire filament
+            ctx.beginPath();
+            ctx.moveTo(cx - w/2 + 8, cy);
+            if (isBlown) {
+                // Gap in the middle representing blown fuse
+                ctx.lineTo(cx - 5, cy);
+                ctx.moveTo(cx + 5, cy);
+                ctx.lineTo(cx + w/2 - 8, cy);
+                ctx.strokeStyle = '#ef4444';
+            } else {
+                ctx.lineTo(cx + w/2 - 8, cy);
+                ctx.strokeStyle = '#eab308';
+            }
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Explanatory Labels
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('퓨즈 (5.0A)', cx, cy - 14);
+            ctx.fillStyle = isBlown ? '#ef4444' : '#10b981';
+            ctx.fillText(isBlown ? '차단됨(합선)' : '안전함', cx, cy + 22);
+
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------
+        // 6. MAIN CIRCUITS DRAW LOOP
+        // -------------------------------------------------------------
+        function drawCircuit() {
+            // Clear
+            circuitCtx.fillStyle = '#0f172a';
+            circuitCtx.fillRect(0, 0, circuitCanvas.width, circuitCanvas.height);
+
+            // 1. Draw connecting schematic wires
+            if (activeLab === 'ohm') {
+                drawWire(circuitCtx, 250, 320, 80, 320);
+                drawWire(circuitCtx, 80, 320, 80, 120);
+                drawWire(circuitCtx, 80, 120, 250, 120);
+                drawWire(circuitCtx, 250, 120, 420, 120);
+                drawWire(circuitCtx, 420, 120, 420, 320);
+                drawWire(circuitCtx, 420, 320, 250, 320);
+
+                // Component placement
+                drawBatterySymbol(circuitCtx, 250, 320, config.voltage);
+                drawSwitchSymbol(circuitCtx, 120, 120, 180, 120, config.switchClosed);
+                drawResistorSymbol(circuitCtx, 320, 120, '부하 저항 (R)', config.r1);
+
+            } else if (activeLab === 'series') {
+                drawWire(circuitCtx, 250, 320, 80, 320);
+                drawWire(circuitCtx, 80, 320, 80, 120);
+                drawWire(circuitCtx, 80, 120, 420, 120);
+                drawWire(circuitCtx, 420, 120, 420, 320);
+                drawWire(circuitCtx, 420, 320, 250, 320);
+
+                // Component placement
+                drawBatterySymbol(circuitCtx, 250, 320, config.voltage);
+                drawSwitchSymbol(circuitCtx, 120, 120, 180, 120, config.switchClosed);
+                drawResistorSymbol(circuitCtx, 250, 120, '저항 R₁', config.r1);
+                drawResistorSymbol(circuitCtx, 350, 120, '저항 R₂', config.r2, true);
+
+            } else if (activeLab === 'parallel') {
+                // Battery loop
+                drawWire(circuitCtx, 250, 320, 100, 320);
+                drawWire(circuitCtx, 100, 320, 100, 120);
+                drawWire(circuitCtx, 100, 120, 150, 120);
+                
+                // Parallel branches
+                drawWire(circuitCtx, 150, 120, 150, 80);
+                drawWire(circuitCtx, 150, 80, 350, 80);
+                
+                drawWire(circuitCtx, 150, 120, 150, 160);
+                drawWire(circuitCtx, 150, 160, 350, 160);
+                
+                // Junction merges
+                drawWire(circuitCtx, 350, 80, 350, 120);
+                drawWire(circuitCtx, 350, 160, 350, 120);
+                drawWire(circuitCtx, 350, 120, 400, 120);
+                drawWire(circuitCtx, 400, 120, 400, 320);
+                drawWire(circuitCtx, 400, 320, 250, 320);
+
+                drawBatterySymbol(circuitCtx, 250, 320, config.voltage);
+                drawSwitchSymbol(circuitCtx, 110, 220, 110, 270, config.switchClosed); // Sw is vertical on left wire
+                
+                drawResistorSymbol(circuitCtx, 250, 80, '병렬 저항 R₁', config.r1);
+                drawResistorSymbol(circuitCtx, 250, 160, '병렬 저항 R₂', config.r2, true);
+
+                // Junction solder points
+                circuitCtx.fillStyle = '#cbd5e1';
+                circuitCtx.beginPath();
+                circuitCtx.arc(150, 120, 5, 0, Math.PI*2);
+                circuitCtx.arc(350, 120, 5, 0, Math.PI*2);
+                circuitCtx.fill();
+
+            } else if (activeLab === 'short') {
+                drawWire(circuitCtx, 250, 320, 80, 320);
+                drawWire(circuitCtx, 80, 320, 80, 120);
+                drawWire(circuitCtx, 80, 120, 420, 120);
+                drawWire(circuitCtx, 420, 120, 420, 320);
+                drawWire(circuitCtx, 420, 320, 250, 320);
+
+                // Bypass connection wires (Short circuit route)
+                if (config.shortActive) {
+                    drawWire(circuitCtx, 150, 120, 150, 220);
+                    drawWire(circuitCtx, 150, 220, 420, 220);
+                    
+                    // Danger glow animation on bypass wire
+                    circuitCtx.strokeStyle = 'rgba(239, 68, 68, ' + (0.3 + Math.sin(Date.now() / 100) * 0.2) + ')';
+                    circuitCtx.lineWidth = 10;
+                    circuitCtx.beginPath();
+                    circuitCtx.moveTo(150, 120);
+                    circuitCtx.lineTo(150, 220);
+                    circuitCtx.lineTo(420, 220);
+                    circuitCtx.stroke();
+                }
+
+                drawBatterySymbol(circuitCtx, 250, 320, config.voltage);
+                drawFuseSymbol(circuitCtx, 80, 220, config.fuseBlown); // Fuse on left vertical leg
+                drawSwitchSymbol(circuitCtx, 120, 120, 180, 120, config.switchClosed);
+                
+                // Load is a bulb here
+                let isLit = config.switchClosed && !config.fuseBlown && !config.shortActive;
+                drawBulbSymbol(circuitCtx, 320, 120, isLit, powerValue);
+            }
+
+            // 2. Draw Moving Charge Particles (Electrons OR Conventional Current)
+            let speedFactor = 0.05 * itValue; // velocity scaled dynamically to physical current solver
+            if (config.switchClosed && !config.fuseBlown && itValue > 0) {
+                
+                electronPaths.forEach((path, pathIdx) => {
+                    let totalLen = getPathLength(path);
+
+                    electronOffsets[pathIdx].forEach((offset, idx) => {
+                        // Increase position offset based on time delta
+                        let dynamicOffset = offset;
+                        if (config.showElectrons) {
+                            // Electron flow: CCW (- to +)
+                            dynamicOffset = (offset + speedFactor * 30) % totalLen;
+                        } else if (config.showCurrent) {
+                            // Conventional current: CW (+ to -)
+                            dynamicOffset = (offset - speedFactor * 30 + totalLen) % totalLen;
+                        }
+                        electronOffsets[pathIdx][idx] = dynamicOffset;
+
+                        // Calculate particle coordinates
+                        let pt = getPointOnPath(path, dynamicOffset);
+
+                        // Draw moving dot
+                        if (config.showElectrons) {
+                            circuitCtx.save();
+                            circuitCtx.fillStyle = '#22d3ee'; // Neon Cyan
+                            circuitCtx.shadowColor = '#06b6d4';
+                            circuitCtx.shadowBlur = 8;
+                            circuitCtx.beginPath();
+                            circuitCtx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+                            circuitCtx.fill();
+
+                            // Minus (-) text inside electron
+                            circuitCtx.fillStyle = '#0f172a';
+                            circuitCtx.font = 'bold 9px sans-serif';
+                            circuitCtx.textAlign = 'center';
+                            circuitCtx.textBaseline = 'middle';
+                            circuitCtx.fillText('-', pt.x, pt.y);
+                            circuitCtx.restore();
+                        } else if (config.showCurrent) {
+                            circuitCtx.save();
+                            circuitCtx.fillStyle = '#f43f5e'; // Rose pink
+                            circuitCtx.shadowColor = '#f43f5e';
+                            circuitCtx.shadowBlur = 8;
+                            circuitCtx.beginPath();
+                            circuitCtx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+                            circuitCtx.fill();
+                            circuitCtx.restore();
+                        }
+                    });
+                });
+            }
+
+            // 3. Draw click-snappable guide points (Multimeter Connection Nodes)
+            circuitNodes.forEach(node => {
+                circuitCtx.save();
+                circuitCtx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                circuitCtx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                circuitCtx.lineWidth = 1;
+                ctxCircle(circuitCtx, node.x, node.y, 16, true, true);
+
+                circuitCtx.fillStyle = '#ffffff';
+                ctxCircle(circuitCtx, node.x, node.y, 4, true, false);
+
+                // Small identification text
+                circuitCtx.fillStyle = '#94a3b8';
+                circuitCtx.font = '9px sans-serif';
+                circuitCtx.textAlign = 'center';
+                circuitCtx.fillText(node.id.replace('N_', ''), node.x, node.y - 20);
+                circuitCtx.restore();
+            });
+
+            // 4. Draw Multimeter / Voltmeter Probe lines
+            drawMultimeterProbes();
+        }
+
+        // Draw Helper
+        function ctxCircle(ctx, x, y, r, fill, stroke) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+
+        // -------------------------------------------------------------
+        // 7. DRAGGABLE PROBES & MULTIMETER CALC ENGINE
+        // -------------------------------------------------------------
+        function drawMultimeterProbes() {
+            // Draw leads from Voltmeter unit (assumed fixed at top right)
+            let meterCenter = { x: 440, y: 380 };
+
+            // Draw cables
+            // Red Lead
+            circuitCtx.save();
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(meterCenter.x - 10, meterCenter.y);
+            circuitCtx.bezierCurveTo(meterCenter.x - 40, meterCenter.y + 40, probes.red.x + 30, probes.red.y + 40, probes.red.x, probes.red.y);
+            circuitCtx.strokeStyle = 'rgba(239, 68, 68, 0.7)'; // Translucent Red
+            circuitCtx.lineWidth = 3;
+            circuitCtx.stroke();
+
+            // Black Lead
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(meterCenter.x + 10, meterCenter.y);
+            circuitCtx.bezierCurveTo(meterCenter.x + 40, meterCenter.y + 40, probes.black.x - 30, probes.black.y + 40, probes.black.x, probes.black.y);
+            circuitCtx.strokeStyle = 'rgba(71, 85, 105, 0.8)'; // Dark slate
+            circuitCtx.lineWidth = 3;
+            circuitCtx.stroke();
+            circuitCtx.restore();
+
+            // Draw Probe Pins
+            drawProbePin(probes.red, '#ef4444');
+            drawProbePin(probes.black, '#475569');
+        }
+
+        function drawProbePin(probe, color) {
+            circuitCtx.save();
+            circuitCtx.shadowColor = 'rgba(0,0,0,0.4)';
+            circuitCtx.shadowBlur = 4;
+
+            // Handle
+            circuitCtx.fillStyle = color;
+            circuitCtx.beginPath();
+            // simple diagonal pointer stick representing a handheld probe
+            circuitCtx.roundRect(probe.x - 6, probe.y - 30, 12, 24, 3);
+            circuitCtx.fill();
+
+            // Metal Tip
+            circuitCtx.fillStyle = '#cbd5e1';
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(probe.x - 2, probe.y - 6);
+            circuitCtx.lineTo(probe.x, probe.y); // active tip point
+            circuitCtx.lineTo(probe.x + 2, probe.y - 6);
+            ctxCircle(circuitCtx, probe.x, probe.y - 6, 2, true, false);
+            circuitCtx.fill();
+
+            // Label (+ or -)
+            circuitCtx.fillStyle = '#ffffff';
+            circuitCtx.font = 'bold 9px sans-serif';
+            circuitCtx.textAlign = 'center';
+            circuitCtx.fillText(probe.label, probe.x, probe.y - 14);
+
+            circuitCtx.restore();
+        }
+
+        // Calculate current measured potential difference
+        function calculateVoltmeterReading() {
+            let redNode = probes.red.snappedTo;
+            let blackNode = probes.black.snappedTo;
+
+            if (redNode && blackNode) {
+                let vRed = redNode.volt;
+                let vBlack = blackNode.volt;
+                // Voltage difference = Red potential - Black potential
+                let diff = Math.abs(vRed - vBlack);
+                return diff;
+            }
+            return 0.0;
+        }
+
+        function updateMeasurementsUI() {
+            let vmVal = calculateVoltmeterReading();
+            
+            document.getElementById('measureReq').innerText = (reqValue === Infinity) ? '무한대 (∞)' : `${reqValue.toFixed(2)} Ω`;
+            document.getElementById('measureIt').innerText = `${itValue.toFixed(2)} A`;
+            document.getElementById('measurePower').innerText = `${powerValue.toFixed(2)} W`;
+            document.getElementById('measureVoltmeter').innerText = `${vmVal.toFixed(2)} V`;
+            document.getElementById('hudVoltText').innerText = `${vmVal.toFixed(2)} V`;
+
+            // Live formula binding
+            document.getElementById('formV').innerText = `${config.voltage.toFixed(1)} V`;
+            document.getElementById('formI').innerText = `${itValue.toFixed(2)} A`;
+            document.getElementById('formR').innerText = (reqValue === Infinity) ? '무한대 (∞)' : `${reqValue.toFixed(1)} Ω`;
+        }
+
+        // -------------------------------------------------------------
+        // 8. WATER FLOW SIMULATOR (Side-by-side matching loop)
+        // -------------------------------------------------------------
+        // Animations synced with circuit variables
+        let waterBubbles = [];
+        let pumpRotationAngle = 0;
+        let wheelRotationAngle = 0;
+
+        function updateWaterModel() {
+            // Setup water bubbles initially
+            if (waterBubbles.length === 0) {
+                for (let i = 0; i < 40; i++) {
+                    waterBubbles.push({
+                        pos: (i / 40) * 1000, // arbitrary max path
+                    });
+                }
+            }
+
+            let speed = 0.05 * itValue; // rate of water flow directly matched with current It
+            if (config.switchClosed && !config.fuseBlown && itValue > 0) {
+                // spin pump
+                pumpRotationAngle += (config.voltage * 0.01);
+                // spin waterwheel (resistor)
+                wheelRotationAngle += (itValue * 0.05);
+
+                waterBubbles.forEach(b => {
+                    b.pos = (b.pos + speed * 150) % 1000;
+                });
+            }
+        }
+
+        function drawWaterSimulation() {
+            waterCtx.fillStyle = '#0f172a';
+            waterCtx.fillRect(0, 0, waterCanvas.width, waterCanvas.height);
+
+            // 1. Draw Pipe Layout Loop
+            // Same shape as single loop electric circuit (Center around 250, 200)
+            let pipeX = 70;
+            let pipeY = 100;
+            let pipeW = 360;
+            let pipeH = 180;
+            let pipeThickness = 24;
+
+            // Draw outer pipe channel
+            waterCtx.save();
+            waterCtx.lineJoin = 'round';
+            waterCtx.strokeStyle = '#1e293b';
+            waterCtx.lineWidth = pipeThickness + 8;
+            waterCtx.strokeRect(pipeX, pipeY, pipeW, pipeH);
+
+            // Pressure color gradient inside pipes representing "Voltage" potential drop
+            // Top pipe drops from orange (high pressure/voltage) to purple-blue (low pressure)
+            let grad = waterCtx.createLinearGradient(pipeX, pipeY, pipeX + pipeW, pipeY);
+            if (config.switchClosed && !config.fuseBlown && itValue > 0) {
+                grad.addColorStop(0, '#38bdf8'); // Cyan/cool returning
+                grad.addColorStop(0.3, '#38bdf8');
+                grad.addColorStop(0.7, '#ea580c'); // warm high pressure out of pump
+                grad.addColorStop(1, '#ea580c');
+            } else {
+                grad.addColorStop(0, '#1e293b');
+                grad.addColorStop(1, '#1e293b');
+            }
+            waterCtx.strokeStyle = grad;
+            waterCtx.lineWidth = pipeThickness;
+            waterCtx.strokeRect(pipeX, pipeY, pipeW, pipeH);
+            waterCtx.restore();
+
+            // 2. Draw Pump (Equivalent of Battery)
+            // Centered on bottom pipeline (250, 280)
+            let pumpX = 250;
+            let pumpY = 280;
+            waterCtx.save();
+            // Outer casing
+            waterCtx.fillStyle = '#334155';
+            waterCtx.strokeStyle = '#64748b';
+            waterCtx.lineWidth = 3;
+            ctxCircle(waterCtx, pumpX, pumpY, 28, true, true);
+
+            // Rotating pump blades inside
+            waterCtx.translate(pumpX, pumpY);
+            waterCtx.rotate(pumpRotationAngle);
+            waterCtx.strokeStyle = config.switchClosed ? '#facc15' : '#475569';
+            waterCtx.lineWidth = 4;
+            for (let i = 0; i < 4; i++) {
+                waterCtx.rotate(Math.PI / 2);
+                waterCtx.beginPath();
+                waterCtx.moveTo(0, 0);
+                waterCtx.lineTo(0, 20);
+                waterCtx.stroke();
+            }
+            waterCtx.restore();
+
+            // Pump labels
+            waterCtx.fillStyle = '#ffffff';
+            waterCtx.font = 'bold 10px sans-serif';
+            waterCtx.textAlign = 'center';
+            waterCtx.fillText('수압 펌프', pumpX, pumpY - 34);
+            waterCtx.fillStyle = '#facc15';
+            waterCtx.fillText('(배터리 역할)', pumpX, pumpY + 42);
+
+            // 3. Draw Constriction Waterwheel (Equivalent of Resistor)
+            // Centered on top pipeline (250, 100)
+            let wheelX = 250;
+            let wheelY = 100;
+            waterCtx.save();
+
+            // Draw pipe constriction (makes pipe visually narrow)
+            waterCtx.fillStyle = '#0f172a';
+            waterCtx.fillRect(wheelX - 30, wheelY - pipeThickness/2 - 2, 60, 4);
+            waterCtx.fillRect(wheelX - 30, wheelY + pipeThickness/2 - 2, 60, 4);
+
+            // Waterwheel outer ring
+            waterCtx.fillStyle = '#334155';
+            waterCtx.strokeStyle = '#64748b';
+            waterCtx.lineWidth = 2;
+            ctxCircle(waterCtx, wheelX, wheelY, 20, true, true);
+
+            // Spokes of the wheel
+            waterCtx.translate(wheelX, wheelY);
+            waterCtx.rotate(wheelRotationAngle);
+            waterCtx.strokeStyle = '#fb7185';
+            waterCtx.lineWidth = 3;
+            for (let i = 0; i < 6; i++) {
+                waterCtx.rotate(Math.PI / 3);
+                waterCtx.beginPath();
+                waterCtx.moveTo(0, 0);
+                waterCtx.lineTo(0, 16);
+                waterCtx.stroke();
+                // small paddle
+                ctxCircle(waterCtx, 0, 16, 3, true, false);
+            }
+            waterCtx.restore();
+
+            // Labels
+            waterCtx.fillStyle = '#ffffff';
+            waterCtx.font = 'bold 10px sans-serif';
+            waterCtx.textAlign = 'center';
+            waterCtx.fillText('물레방아 및 좁은 관', wheelX, wheelY - 32);
+            waterCtx.fillStyle = '#fb7185';
+            waterCtx.fillText('(저항 역할)', wheelX, wheelY + 34);
+
+            // 4. Draw Flow Control Valve (Switch)
+            // Left pipeline center (70, 190)
+            let valveX = 70;
+            let valveY = 190;
+            waterCtx.save();
+            ctxCircle(waterCtx, valveX, valveY, 12, true, true);
+            // Handle of valve
+            waterCtx.fillStyle = config.switchClosed ? '#10b981' : '#f43f5e';
+            if (config.switchClosed) {
+                // Horizontal aligned handle (Open Flow)
+                waterCtx.fillRect(valveX - 16, valveY - 4, 32, 8);
+            } else {
+                // Vertical block handle (Closed Flow)
+                waterCtx.fillRect(valveX - 4, valveY - 16, 8, 32);
+            }
+            // Valve core
+            waterCtx.fillStyle = '#ffffff';
+            ctxCircle(waterCtx, valveX, valveY, 4, true, false);
+            
+            waterCtx.font = 'bold 9px sans-serif';
+            waterCtx.fillText('밸브', valveX + 24, valveY + 3);
+            waterCtx.restore();
+
+            // 5. Draw Animated Blue Water Droplets (Bubbles) flowing inside
+            // Sync loops
+            if (config.switchClosed && !config.fuseBlown && itValue > 0) {
+                waterCtx.save();
+                waterCtx.fillStyle = 'rgba(56, 189, 248, 0.75)'; // Soft cyan
+                waterBubbles.forEach(b => {
+                    // map b.pos (0 to 1000) to rectangular path perimeter
+                    let pathPoint = getWaterPathCoordinate(b.pos, pipeX, pipeY, pipeW, pipeH);
+                    ctxCircle(waterCtx, pathPoint.x, pathPoint.y, 4, true, false);
+                });
+                waterCtx.restore();
+            }
+        }
+
+        // Mapping simple linear 0-1000 perimeter coordinates to loop coordinates
+        function getWaterPathCoordinate(pos, x, y, w, h) {
+            let perimeter = (w + h) * 2;
+            let pNorm = (pos / 1000) * perimeter;
+
+            if (pNorm < w) {
+                // Top pipeline left to right
+                return { x: x + pNorm, y: y };
+            } else if (pNorm < w + h) {
+                // Right pipeline top to bottom
+                return { x: x + w, y: y + (pNorm - w) };
+            } else if (pNorm < w * 2 + h) {
+                // Bottom pipeline right to left
+                return { x: x + w - (pNorm - (w + h)), y: y + h };
+            } else {
+                // Left pipeline bottom to top
+                return { x: x, y: y + h - (pNorm - (w * 2 + h)) };
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 9. RE-INJECTABLE EDUCATIONAL CONTENT SYSTEM
+        // -------------------------------------------------------------
+        const LAB_THEORY = {
+            ohm: `<strong>옴의 법칙 (V = I × R) 기본:</strong><br>
+                  • <b>전압(V):</b> 전기를 밀어주는 수압입니다. 전압이 높을수록 전자가 더 빠르게 움직입니다.<br>
+                  • <b>저항(R):</b> 흐름을 방해하는 좁은 도선입니다. 저항이 크면 흐름이 정체됩니다.<br>
+                  • <b>전류(I):</b> 1초 동안 도선을 지나가는 전자의 양입니다. 속도에 비례합니다.<br>
+                  <span class="text-cyan-300 font-bold">수식: I(전류) = V(전압) / R(저항)</span>`,
+            
+            series: `<strong>직렬 연결의 특징:</strong><br>
+                     • 전자가 갈 수 있는 길이 <b>단 하나</b>뿐입니다.<br>
+                     • 따라서 모든 구간에서 흐르는 <span class="text-rose-400 font-bold">전류(It)는 항상 동일</span>합니다.<br>
+                     • 전체 저항은 개별 저항을 더한 값(<span class="text-cyan-400 font-bold">Req = R₁ + R₂</span>)이 되어 전류를 제한합니다.<br>
+                     • 전압은 각 저항값의 비율에 따라 나눠 분배됩니다. (전압강하 법칙)`,
+            
+            parallel: `<strong>병렬 연결의 특징:</strong><br>
+                       • 전자가 흐르는 경로가 <b>여러 개의 분기점</b>으로 갈라집니다.<br>
+                       • 두 병렬 저항에 걸리는 <span class="text-amber-400 font-bold">전압은 배터리 전압과 동일</span>하게 똑같이 분배됩니다.<br>
+                       • 전류는 저항이 작은 경로로 더 많이 모여 흐릅니다.<br>
+                       • 갈라진 갈림길 전류의 합은 메인에서 나간 총 전류와 같습니다.`,
+            
+            short: `<strong>단락(합선) 및 안전 장치:</strong><br>
+                    • 부하 저항이 없는 제로 저항의 바이패스 전선이 연결되면 <b>합선</b>이 발생합니다.<br>
+                    • <b>I = V / 0</b> 법칙에 의해 엄청난 고열 전류가 단번에 발생해 화재가 날 수 있습니다.<br>
+                    • <b>퓨즈(Fuse)</b>는 허용된 한계치 이상의 전류가 들어오면 먼저 녹아 끊어져 회로를 차단합니다.`
+        };
+
+        function switchLab(labName) {
+            activeLab = labName;
+            
+            // Adjust defaults for labs
+            config.fuseBlown = false;
+            config.shortActive = false;
+            config.switchClosed = true;
+
+            if (labName === 'series' || labName === 'parallel') {
+                document.getElementById('containerR2').classList.remove('hidden');
+                document.getElementById('lblR1').innerText = "부하 저항 R₁ (Ω)";
+            } else {
+                document.getElementById('containerR2').classList.add('hidden');
+                document.getElementById('lblR1').innerText = "부하 저항 R (Ω)";
+            }
+
+            if (labName === 'short') {
+                document.getElementById('containerShortTrigger').classList.remove('hidden');
+            } else {
+                document.getElementById('containerShortTrigger').classList.add('hidden');
+            }
+
+            // Highlight chosen button
+            document.querySelectorAll('#labSelector button').forEach(b => {
+                let current = b.getAttribute('data-lab');
+                if (current === labName) {
+                    b.className = "w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group bg-gradient-to-r from-cyan-950/40 to-slate-900 border-cyan-500/30 text-cyan-300";
+                    b.querySelector('span').className = "w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-sm";
+                } else {
+                    b.className = "w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white";
+                    b.querySelector('span').className = "w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-sm";
+                }
+            });
+
+            // Set theory content
+            document.getElementById('theoryExplanation').innerHTML = LAB_THEORY[labName];
+
+            // Re-solve and rebuild paths
+            updateCircuitNodes();
+            resetProbePositions();
+            solveCircuit();
+            rebuildAnimationPaths();
+            updateMeasurementsUI();
+            updateSwitchButtonState();
+        }
+
+        // -------------------------------------------------------------
+        // 10. INTERACTIVE MULTIMETER DRAG & SNAP ENGINEERING
+        // -------------------------------------------------------------
+        let activeDraggedProbe = null;
+
+        function getMousePos(canvas, evt) {
+            let rect = canvas.getBoundingClientRect();
+            // Match with high-res standard coordinates 500x400
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            return {
+                x: (evt.clientX - rect.left) * scaleX,
+                y: (evt.clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleMouseDown(evt) {
+            let pos = getMousePos(circuitCanvas, evt);
+            
+            // Check Red Probe
+            let distRed = Math.hypot(pos.x - probes.red.x, pos.y - (probes.red.y - 15)); // offset height for probe tip
+            let distBlack = Math.hypot(pos.x - probes.black.x, pos.y - (probes.black.y - 15));
+
+            if (distRed < 25) {
+                activeDraggedProbe = probes.red;
+                probes.red.isDragging = true;
+                probes.red.snappedTo = null;
+            } else if (distBlack < 25) {
+                activeDraggedProbe = probes.black;
+                probes.black.isDragging = true;
+                probes.black.snappedTo = null;
+            }
+        }
+
+        function handleMouseMove(evt) {
+            if (!activeDraggedProbe) return;
+            let pos = getMousePos(circuitCanvas, evt);
+            activeDraggedProbe.x = pos.x;
+            activeDraggedProbe.y = pos.y;
+        }
+
+        function handleMouseUp(evt) {
+            if (!activeDraggedProbe) return;
+
+            // Probe placement analysis - check if probe snapped near any node
+            let snapped = false;
+            for (let node of circuitNodes) {
+                let dist = Math.hypot(activeDraggedProbe.x - node.x, activeDraggedProbe.y - node.y);
+                if (dist < 30) {
+                    activeDraggedProbe.x = node.x;
+                    activeDraggedProbe.y = node.y;
+                    activeDraggedProbe.snappedTo = node;
+                    snapped = true;
+                    break;
+                }
+            }
+
+            if (!snapped) {
+                // Return to home position if dropped in air
+                let defaultX = activeDraggedProbe.label === '+' ? 120 : 180;
+                activeDraggedProbe.x = defaultX;
+                activeDraggedProbe.y = 190;
+                activeDraggedProbe.snappedTo = null;
+            }
+
+            activeDraggedProbe.isDragging = false;
+            activeDraggedProbe = null;
+            solveCircuit();
+            updateMeasurementsUI();
+        }
+
+        function resetProbePositions() {
+            probes.red.x = 120;
+            probes.red.y = 190;
+            probes.red.snappedTo = null;
+
+            probes.black.x = 180;
+            probes.black.y = 190;
+            probes.black.snappedTo = null;
+        }
+
+        // Attach listeners including touch support for mobile tablets
+        circuitCanvas.addEventListener('mousedown', handleMouseDown);
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+
+        // Mobile touch adapters
+        circuitCanvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                handleMouseDown(e.touches[0]);
+            }
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handleMouseMove(e.touches[0]);
+            }
+        }, { passive: false });
+        window.addEventListener('touchend', (e) => {
+            handleMouseUp(e);
+        });
+
+        // -------------------------------------------------------------
+        // 11. QUIZ SYSTEM DATABASE & LOGIC
+        // -------------------------------------------------------------
+        const QUIZ_DATA = [
+            {
+                question: "스위치가 닫혔을 때, 저항이 R = 6Ω이고 전압이 V = 12V인 회로가 있습니다. 이때 도선에 흐르는 주전류 It는 몇 A일까요?",
+                options: ["1.0 A", "2.0 A", "3.0 A", "6.0 A"],
+                answer: 1, // 2.0 A
+                hint: "I = V / R 식에 대입해 보세요. 12V / 6Ω = 2A 입니다."
+            },
+            {
+                question: "12V 전원에 두 저항 R₁=4Ω, R₂=8Ω이 '직렬'로 연결되어 있습니다. 전체 저항(Req)과 회로에 흐르는 주전류 It는 각각 얼마일까요?",
+                options: ["4Ω, 3.0A", "8Ω, 1.5A", "12Ω, 1.0A", "12Ω, 2.0A"],
+                answer: 2, // 12Ω, 1.0A
+                hint: "직렬저항은 합칩니다: 4+8=12Ω. 전류 It = 12V / 12Ω = 1.0A 입니다."
+            },
+            {
+                question: "합선(Short Circuit)이 일어났을 때 전압계와 전류계에 관찰되는 무서운 전자기 현상으로 올바른 설명은 무엇입니까?",
+                options: ["저항이 너무 커져 전자가 모두 멈춘다.", "수압이 약해져서 펌프가 뒤로 돈다.", "저항이 극도로 소멸하여 과전류가 흐르고 열이 발생한다.", "전압이 안전하게 내려간다."],
+                answer: 2,
+                hint: "도선이 저항 부하를 거치지 않고 바로 붙으면 과도한 부하전류로 인해 퓨즈가 끊어집니다."
+            }
+        ];
+
+        let currentQuizIndex = 0;
+
+        function loadQuiz() {
+            let q = QUIZ_DATA[currentQuizIndex];
+            document.getElementById('quizNumber').innerText = `문제 ${currentQuizIndex + 1}/${QUIZ_DATA.length}`;
+            document.getElementById('quizQuestion').innerText = q.question;
+            
+            let container = document.getElementById('quizOptions');
+            container.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                let btn = document.createElement('button');
+                btn.className = "w-full text-left p-2.5 rounded-lg border border-slate-800 bg-slate-950/40 hover:bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition";
+                btn.innerText = `${idx + 1}. ${opt}`;
+                btn.onclick = () => selectQuizAnswer(idx);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('quizFeedback').innerText = "보기를 골라 정답을 선택하세요!";
+            document.getElementById('quizFeedback').className = "font-bold text-slate-400";
+            document.getElementById('btnNextQuiz').classList.add('hidden');
+        }
+
+        function selectQuizAnswer(idx) {
+            let q = QUIZ_DATA[currentQuizIndex];
+            let feedback = document.getElementById('quizFeedback');
+            
+            if (idx === q.answer) {
+                feedback.innerText = "🎉 정답입니다! 아주 훌륭합니다.";
+                feedback.className = "font-bold text-emerald-400";
+                document.getElementById('btnNextQuiz').classList.remove('hidden');
+            } else {
+                feedback.innerText = `❌ 틀렸습니다! 힌트: ${q.hint}`;
+                feedback.className = "font-bold text-rose-400";
+            }
+        }
+
+        document.getElementById('btnNextQuiz').onclick = () => {
+            currentQuizIndex = (currentQuizIndex + 1) % QUIZ_DATA.length;
+            loadQuiz();
+        };
+
+        // -------------------------------------------------------------
+        // 12. CONTROLLERS & ACTIONS BINDING
+        // -------------------------------------------------------------
+        // Setup initial controls listeners
+        document.getElementById('inputVoltage').oninput = (e) => {
+            config.voltage = parseFloat(e.target.value);
+            document.getElementById('valVoltage').innerText = `${config.voltage} V`;
+            solveCircuit();
+            updateMeasurementsUI();
+        };
+
+        document.getElementById('inputR1').oninput = (e) => {
+            config.r1 = parseFloat(e.target.value);
+            document.getElementById('valR1').innerText = `${config.r1} Ω`;
+            solveCircuit();
+            updateMeasurementsUI();
+        };
+
+        document.getElementById('inputR2').oninput = (e) => {
+            config.r2 = parseFloat(e.target.value);
+            document.getElementById('valR2').innerText = `${config.r2} Ω`;
+            solveCircuit();
+            updateMeasurementsUI();
+        };
+
+        // General switches
+        function updateSwitchButtonState() {
+            let btn = document.getElementById('btnSwitchToggle');
+            let badge = document.getElementById('switchStatusBadge');
+            
+            if (config.switchClosed) {
+                btn.className = "w-full bg-red-600/90 hover:bg-red-500 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-red-600/10";
+                document.getElementById('btnSwitchText').innerText = "메인 스위치 열기 (OFF)";
+                badge.innerText = "스위치 닫힘 (ON)";
+                badge.className = "text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            } else {
+                btn.className = "w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/10";
+                document.getElementById('btnSwitchText').innerText = "메인 스위치 닫기 (ON)";
+                badge.innerText = "스위치 열림 (OFF)";
+                badge.className = "text-xs px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20";
+            }
+        }
+
+        document.getElementById('btnSwitchToggle').onclick = () => {
+            config.switchClosed = !config.switchClosed;
+            updateSwitchButtonState();
+            solveCircuit();
+            updateMeasurementsUI();
+        };
+
+        // Short Circuit trigger button
+        document.getElementById('btnShortToggle').onclick = () => {
+            config.shortActive = true;
+            solveCircuit();
+            updateMeasurementsUI();
+            rebuildAnimationPaths();
+        };
+
+        // Close Short-circuit Warning and replace fuse
+        document.getElementById('btnCloseAlert').onclick = () => {
+            config.fuseBlown = false;
+            config.shortActive = false;
+            document.getElementById('shortCircuitAlertModal').classList.add('hidden');
+            solveCircuit();
+            updateMeasurementsUI();
+            rebuildAnimationPaths();
+        };
+
+        // Settings Toggles
+        document.getElementById('toggleElectrons').onchange = (e) => {
+            config.showElectrons = e.target.checked;
+            if (config.showElectrons) {
+                config.showCurrent = false;
+                document.getElementById('toggleCurrent').checked = false;
+            }
+        };
+
+        document.getElementById('toggleCurrent').onchange = (e) => {
+            config.showCurrent = e.target.checked;
+            if (config.showCurrent) {
+                config.showElectrons = false;
+                document.getElementById('toggleElectrons').checked = false;
+            }
+        };
+
+        document.getElementById('btnReset').onclick = () => {
+            config.voltage = 12;
+            config.r1 = 10;
+            config.r2 = 20;
+            config.switchClosed = true;
+            config.shortActive = false;
+            config.fuseBlown = false;
+            
+            document.getElementById('inputVoltage').value = 12;
+            document.getElementById('valVoltage').innerText = "12 V";
+            document.getElementById('inputR1').value = 10;
+            document.getElementById('valR1').innerText = "10 Ω";
+            document.getElementById('inputR2').value = 20;
+            document.getElementById('valR2').innerText = "20 Ω";
+
+            updateSwitchButtonState();
+            resetProbePositions();
+            solveCircuit();
+            rebuildAnimationPaths();
+            updateMeasurementsUI();
+        };
+
+        // Show/Hide Water Analogy Panels
+        let waterVisible = true;
+        document.getElementById('btnToggleWater').onclick = () => {
+            waterVisible = !waterVisible;
+            let panel = document.getElementById('waterPanel');
+            let btnText = document.getElementById('waterStatusText');
+            let wrapper = document.getElementById('canvasWrapper');
+
+            if (waterVisible) {
+                panel.classList.remove('hidden');
+                wrapper.className = "grid grid-cols-1 lg:grid-cols-2 gap-4";
+                btnText.innerText = "숨기기";
+            } else {
+                panel.classList.add('hidden');
+                wrapper.className = "grid grid-cols-1 gap-4";
+                btnText.innerText = "보이기";
+            }
+        };
+
+        // Hook Lab Selections
+        document.querySelectorAll('#labSelector button').forEach(b => {
+            b.onclick = () => {
+                let lab = b.getAttribute('data-lab');
+                switchLab(lab);
+            };
+        });
+
+        // -------------------------------------------------------------
+        // 13. MASTER REAL-TIME RENDERING SYSTEM FRAME LOOP
+        // -------------------------------------------------------------
+        function masterRenderLoop() {
+            // Update physics & sync animations
+            updateWaterModel();
+
+            // Render visuals
+            drawCircuit();
+            if (waterVisible) {
+                drawWaterSimulation();
+            }
+
+            // Loop infinitely at screen frame rate
+            requestAnimationFrame(masterRenderLoop);
+        }
+
+        // Initialize App on Window Loaded
+        window.onload = function() {
+            switchLab('ohm');
+            loadQuiz();
+            masterRenderLoop();
+        };
+    </script>
+</body>
+</html>
